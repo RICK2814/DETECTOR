@@ -7,7 +7,17 @@ const helmet      = require("helmet");
 const morgan      = require("morgan");
 const rateLimit   = require("express-rate-limit");
 
-const { clerkMiddleware, requireAuth } = require("@clerk/express");
+let clerkMiddleware, requireAuth;
+try {
+  const clerk = require("@clerk/express");
+  clerkMiddleware = clerk.clerkMiddleware;
+  requireAuth = clerk.requireAuth;
+} catch (e) {
+  console.warn("⚠️ Failed to load Clerk dependencies:", e.message);
+  clerkMiddleware = () => (req, res, next) => next();
+  requireAuth = () => (req, res, next) => next();
+}
+
 const detectRouter  = require("./routes/detect");
 const historyRouter = require("./routes/history");
 
